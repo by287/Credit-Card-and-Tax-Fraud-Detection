@@ -1,0 +1,92 @@
+# ─── Paths ───────────────────────────────────────────────────────────────────
+paths:
+  data_dir: "./data"
+  output_dir: "./output"
+  models_dir: "./output/models"
+  reports_dir: "./output/reports"
+  plots_dir: "./output/plots"
+
+# ─── Credit Card Fraud Dataset ───────────────────────────────────────────────
+creditcard:
+  url: "https://storage.googleapis.com/download.tensorflow.org/data/creditcard.csv"
+  target_col: "Class"
+  test_size: 0.2
+  val_size: 0.1
+
+# ─── Tax Fraud Synthetic Data ─────────────────────────────────────────────────
+tax:
+  n_samples: 50000
+  fraud_rate: 0.04        # 4% fraud — realistic IRS audit rate
+  target_col: "is_fraud"
+  test_size: 0.2
+  random_state: 42
+
+# ─── Imbalance Handling ───────────────────────────────────────────────────────
+imbalance:
+  strategy: "smote_adasyn"   # smote | adasyn | smote_adasyn | class_weight
+  smote_ratio: 0.3
+  adasyn_ratio: 0.5
+
+# ─── Models ──────────────────────────────────────────────────────────────────
+xgboost:
+  n_estimators: 500
+  max_depth: 6
+  learning_rate: 0.05
+  subsample: 0.8
+  colsample_bytree: 0.8
+  scale_pos_weight: 200    # stronger penalty for missing fraud
+  eval_metric: "aucpr"
+  early_stopping_rounds: 30
+
+lightgbm:
+  n_estimators: 500
+  max_depth: 6
+  learning_rate: 0.05
+  num_leaves: 63
+  subsample: 0.8
+  colsample_bytree: 0.8
+  class_weight: "balanced"
+
+random_forest:
+  n_estimators: 300
+  max_depth: 10
+  class_weight: "balanced"
+  n_jobs: -1
+
+isolation_forest:
+  n_estimators: 200
+  contamination: 0.02
+  random_state: 42
+
+autoencoder:
+  hidden_dims: [64, 32, 16, 32, 64]
+  epochs: 50
+  batch_size: 256
+  learning_rate: 1e-3
+  threshold_percentile: 70   # lower = more sensitive to anomalies
+
+graph:
+  hidden_channels: 64
+  num_layers: 3
+  dropout: 0.3
+  epochs: 100
+  lr: 0.001
+
+# ─── Ensemble ────────────────────────────────────────────────────────────────
+ensemble:
+  weights:
+    xgboost: 0.40
+    lightgbm: 0.35
+    random_forest: 0.15
+    isolation_forest: 0.05
+    autoencoder: 0.05
+
+# ─── Cost-Sensitive Optimization ─────────────────────────────────────────────
+cost:
+  false_negative_cost: 500   # missing fraud = $500 loss
+  false_positive_cost: 10    # false alarm = $10 investigation cost
+
+# ─── Concept Drift ───────────────────────────────────────────────────────────
+drift:
+  n_time_windows: 10
+  drift_start_window: 6      # drift begins at window 6
